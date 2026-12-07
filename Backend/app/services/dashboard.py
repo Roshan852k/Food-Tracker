@@ -24,10 +24,14 @@ def daily(db: Session, user: User, day: date, tz: ZoneInfo) -> DailyDashboard:
     lo, hi = day_bounds(day, tz)
     entries = entries_between(db, user, lo, hi)
 
+    groups: dict[int, list[FoodEntry]] = {}
+    for entry in entries:
+        groups.setdefault(entry.meal_type_id, []).append(entry)
+
     by_category = Counter(e.category.name for e in entries)
     counts = DailyCounts(
         total=len(entries),
-        meals=by_category[CAT_MEALS],
+        meals=len(groups),
         fruits=by_category[CAT_FRUITS],
         vegetables=by_category[CAT_VEGETABLES],
         drinks=sum(by_category[name] for name in CAT_DRINKS),
