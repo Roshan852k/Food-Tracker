@@ -6,6 +6,8 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    Table,
+    Column,
     String,
     Text,
     UniqueConstraint,
@@ -61,6 +63,24 @@ class MealType(Base):
     name: Mapped[str] = mapped_column(String(50), unique=True)
     display_order: Mapped[int] = mapped_column(Integer)
 
+class Nutrient(Base):
+    """Nutrient group a food can be tagged with, e.g. Proteins. A label only: no amounts."""
+
+    __tablename__ = "nutrients"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(50), unique=True)
+    description: Mapped[str] = mapped_column(String(200), default="")
+    display_order: Mapped[int] = mapped_column(Integer)
+
+
+entry_nutrients = Table(
+    "food_entry_nutrients",
+    Base.metadata,
+    Column("entry_id", ForeignKey("food_entries.id", ondelete="CASCADE"), primary_key=True),
+    Column("nutrient_id", ForeignKey("nutrients.id", ondelete="RESTRICT"), primary_key=True, index=True),
+)
+
 
 class FoodEntry(Base):
     __tablename__ = "food_entries"
@@ -87,3 +107,6 @@ class FoodEntry(Base):
 
     category: Mapped[FoodCategory] = relationship(lazy="joined")
     meal_type: Mapped[MealType] = relationship(lazy="joined")
+    nutrients: Mapped[list[Nutrient]] = relationship(
+        secondary=entry_nutrients, order_by=Nutrient.display_order, lazy="selectin"
+    )

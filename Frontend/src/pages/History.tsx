@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, History as HistoryIcon, Repeat, Search, X } 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { EntryRow } from '../components/Timeline'
-import { CategoryBadge, EmptyState, ErrorState, PageHeader, Segmented, Spinner } from '../components/ui'
+import { CategoryBadge, EmptyState, ErrorState, NutrientTags, PageHeader, Segmented, Spinner } from '../components/ui'
 import { useDeleteEntry } from '../components/useDeleteEntry'
 import { api } from '../lib/api'
 import { formatDateTimeShort, relativeDay } from '../lib/dates'
@@ -17,14 +17,15 @@ interface Filters {
   q: string
   category: number | ''
   meal: number | ''
+  nutrient: number | ''
   start: string
   end: string
 }
-const EMPTY: Filters = { q: '', category: '', meal: '', start: '', end: '' }
+const EMPTY: Filters = { q: '', category: '', meal: '', nutrient: '', start: '', end: '' }
 
 export default function History() {
   const navigate = useNavigate()
-  const { categories, mealTypes } = useReference()
+  const { categories, mealTypes, nutrients } = useReference()
   const [view, setView] = useState<View>('foods')
   const [filters, setFilters] = useState<Filters>(EMPTY)
   const [sort, setSort] = useState<'last_consumed' | 'times_consumed' | 'food_name'>('last_consumed')
@@ -41,12 +42,13 @@ export default function History() {
     q: q || undefined,
     category_id: filters.category,
     meal_type_id: filters.meal,
+    nutrient_id: filters.nutrient,
     start: filters.start || undefined,
     end: filters.end || undefined,
     page,
     page_size: PAGE_SIZE,
   }
-  const deps = [view, q, filters.category, filters.meal, filters.start, filters.end, page, sort]
+  const deps = [view, q, filters.category, filters.meal, filters.nutrient, filters.start, filters.end, page, sort]
 
   const foods = useAsync(
     () => (view === 'foods' ? api.history({ ...common, sort }) : Promise.resolve(null)),
@@ -63,7 +65,7 @@ export default function History() {
   })
 
   const reuse = (food: FoodSummary) =>
-    navigate(`/add?food=${encodeURIComponent(food.food_name)}&category=${food.category.id}`)
+    navigate(`/add?food=${encodeURIComponent(food.food_name)}&category=${food.category.id}&nutrients=${food.nutrients.map((n) => n.id).join(',')}`)
 
   const active = view === 'foods' ? foods : entries
   const pageData = active.data
@@ -115,7 +117,7 @@ export default function History() {
             onChange={(e) => update({ q: e.target.value })}
           />
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <select
             className="input"
             aria-label="Category"
@@ -139,6 +141,19 @@ export default function History() {
             {mealTypes.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
+              </option>
+            ))}
+          </select>
+          <select
+            className="input"
+            aria-label="Nutrient"
+            value={filters.nutrient}
+            onChange={(e) => update({ nutrient: e.target.value ? Number(e.target.value) : '' })}
+          >
+            <option value="">All nutrients</option>
+            {nutrients.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.name}
               </option>
             ))}
           </select>
@@ -219,6 +234,7 @@ export default function History() {
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-medium">{f.food_name}</span>
                         <CategoryBadge name={f.category.name} />
+                        <NutrientTags nutrients={f.nutrients} />
                       </div>
                       <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
                         Last: {relativeDay(f.last_consumed_at)} · {f.last_meal_type.name} · {f.times_consumed}×

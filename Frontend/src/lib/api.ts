@@ -8,6 +8,7 @@ import type {
   FoodSummary,
   MealType,
   MostConsumed,
+  Nutrient,
   Page,
   Period,
   Summary,
@@ -83,6 +84,7 @@ export interface EntryQuery {
   end?: string
   category_id?: number | ''
   meal_type_id?: number | ''
+  nutrient_id?: number | ''
   q?: string
   sort?: 'consumed_at' | 'food_name' | 'created_at'
   order?: 'asc' | 'desc'
@@ -94,6 +96,7 @@ export interface HistoryQuery {
   q?: string
   category_id?: number | ''
   meal_type_id?: number | ''
+  nutrient_id?: number | ''
   start?: string
   end?: string
   sort?: 'last_consumed' | 'times_consumed' | 'food_name'
@@ -108,6 +111,7 @@ export const api = {
     request<Category>('PUT', `/categories/${id}`, { body: { name } }),
   deleteCategory: (id: number) => request<void>('DELETE', `/categories/${id}`),
   mealTypes: () => request<MealType[]>('GET', '/meal-types'),
+  nutrients: () => request<Nutrient[]>('GET', '/nutrients'),
 
   entries: (query: EntryQuery = {}) => request<Page<FoodEntry>>('GET', '/food-entries', { params: { ...query } }),
   entry: (id: number) => request<FoodEntry>('GET', `/food-entries/${id}`),
@@ -128,6 +132,8 @@ export const api = {
     request<Distribution>('GET', '/analytics/category-distribution', { params: { period } }),
   mealDistribution: (period: Period) =>
     request<Distribution>('GET', '/analytics/meal-distribution', { params: { period } }),
+  nutrientDistribution: (period: Period) =>
+    request<Distribution>('GET', '/analytics/nutrient-distribution', { params: { period } }),
   trends: (period: Period) => request<Trends>('GET', '/analytics/consumption-trends', { params: { period } }),
   mostConsumed: (period: Period, category?: string, limit = 8) =>
     request<MostConsumed>('GET', '/analytics/most-consumed-foods', { params: { period, category, limit } }),

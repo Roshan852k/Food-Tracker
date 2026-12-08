@@ -1,7 +1,8 @@
 import { Check, Plus, StickyNote, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { CategoryBadge, PageHeader } from '../components/ui'
+import { NutrientPicker } from '../components/NutrientPicker'
+import { CategoryBadge, NutrientTags, PageHeader } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { api } from '../lib/api'
 import { mealTypeForNow, relativeDay, toConsumedAt, toTimeInput, todayISO } from '../lib/dates'
@@ -13,6 +14,7 @@ interface Staged {
   food_name: string
   category_id: number
   notes: string
+  nutrient_ids: number[]
 }
 
 let stagedKey = 0
@@ -21,7 +23,7 @@ export default function AddFood() {
   const navigate = useNavigate()
   const toast = useToast()
   const [params] = useSearchParams()
-  const { categories, mealTypes } = useReference()
+  const { categories, mealTypes, nutrients } = useReference()
 
   const [mealTypeId, setMealTypeId] = useState<number | null>(() =>
     params.get('meal') ? Number(params.get('meal')) : null,
@@ -31,6 +33,9 @@ export default function AddFood() {
   const [name, setName] = useState(() => params.get('food') ?? '')
   const [categoryId, setCategoryId] = useState<number | null>(() =>
     params.get('category') ? Number(params.get('category')) : null,
+  )
+  const [nutrientIds, setNutrientIds] = useState<number[]>(() =>
+    (params.get('nutrients') ?? '').split(',').filter(Boolean).map(Number),
   )
   const [note, setNote] = useState('')
   const [showNote, setShowNote] = useState(false)
@@ -66,17 +71,21 @@ export default function AddFood() {
   const onNameChange = (value: string) => {
     setName(value)
     const exact = recent.find((f) => f.food_name.toLowerCase() === value.trim().toLowerCase())
-    if (exact) setCategoryId(exact.category.id)
+    if (exact) {
+      setCategoryId(exact.category.id)
+      setNutrientIds(exact.nutrients.map((n) => n.id))
+    }
   }
 
-  const stage = (food_name: string, category_id: number, notes = '') =>
-    setStaged((cur) => [...cur, { key: ++stagedKey, food_name, category_id, notes }])
+  const stage = (food_name: string, category_id: number, notes = '', nutrient_ids: number[] = []) =>
+    setStaged((cur) => [...cur, { key: ++stagedKey, food_name, category_id, notes, nutrient_ids }])
 
   const addCurrent = (): boolean => {
     const trimmed = name.trim()
     if (!trimmed || categoryId === null) return false
-    stage(trimmed, categoryId, note.trim())
+    stage(trimmed, categoryId, note.trim(), nutrientIds)
     setName('')
+    setNutrientIds([])
     setNote('')
     setShowNote(false)
     nameRef.current?.focus()
@@ -86,12 +95,13 @@ export default function AddFood() {
   const pickSuggestion = (food: FoodSummary) => {
     setName(food.food_name)
     setCategoryId(food.category.id)
+    setNutrientIds(food.nutrients.map((n) => n.id))
     setFocused(false)
   }
 
   const quickAdd = (food: FoodSummary) => {
     if (staged.some((s) => s.food_name.toLowerCase() === food.food_name.toLowerCase())) return
-    stage(food.food_name, food.category.id)
+    stage(food.food_name, food.category.id, '', food.nutrients.map((n) => n.id))
   }
 
   const submit = async (e: FormEvent) => {
@@ -99,7 +109,13 @@ export default function AddFood() {
     if (mealTypeId === null) return
     const items = [...staged]
     if (name.trim() && categoryId !== null) {
-      items.push({ key: 0, food_name: name.trim(), category_id: categoryId, notes: note.trim() })
+      items.push({
+        key: 0,
+        food_name: name.trim(),
+        category_id: categoryId,
+        notes: note.trim(),
+        nutrient_ids: nutrientIds,
+      })
     }
     if (!items.length) {
       toast.error('Add at least one food item first')
@@ -121,6 +137,7 @@ export default function AddFood() {
           meal_type_id: mealTypeId,
           consumed_at,
           notes: i.notes || null,
+          nutrient_ids: i.nutrient_ids,
         })),
       )
       const meal = mealTypes.find((m) => m.id === mealTypeId)?.name ?? 'diary'
@@ -258,13 +275,19 @@ export default function AddFood() {
           />
         )}
 
+        <div>
+          <span className="label">Nutrients (optional)</span>
+          <NutrientPicker nutrients={nutrients} selected={nutrientIds} onChange={setNutrientIds} />
+        </div>
+
         {staged.length > 0 && (
           <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
             {staged.map((item) => (
               <li key={item.key} className="flex items-center gap-2 px-3 py-2">
                 <div className="min-w-0 flex-1">
                   <span className="font-medium">{item.food_name}</span>{' '}
-                  <CategoryBadge name={categoryName(item.category_id)} />
+                  <CategoryBadge name={categoryName(item.category_id)} />{' '}
+                  <NutrientTags nutrients={nutrients.filter((n) => item.nutrient_ids.includes(n.id))} />
                   {item.notes && <p className="truncate text-sm text-slate-500 dark:text-slate-400">{item.notes}</p>}
                 </div>
                 <button

@@ -15,7 +15,7 @@ import {
 } from 'recharts'
 import { EmptyState, ErrorState, PageHeader, Segmented, Spinner } from '../components/ui'
 import { api } from '../lib/api'
-import { CHART_COLORS } from '../lib/colors'
+import { CHART_COLORS, nutrientStyle } from '../lib/colors'
 import { formatDateShort, parseISODate } from '../lib/dates'
 import type { Period, TopFood } from '../lib/types'
 import { useAsync } from '../lib/useAsync'
@@ -75,15 +75,16 @@ export default function Analytics() {
   const [period, setPeriod] = useState<Period>('weekly')
 
   const { data, loading, error, reload } = useAsync(async () => {
-    const [categories, meals, trends, foods, fruits, vegetables] = await Promise.all([
+    const [categories, meals, nutrients, trends, foods, fruits, vegetables] = await Promise.all([
       api.categoryDistribution(period),
       api.mealDistribution(period),
+      api.nutrientDistribution(period),
       api.trends(period),
       api.mostConsumed(period, undefined, 8),
       api.mostConsumed(period, 'Fruits', 6),
       api.mostConsumed(period, 'Vegetables', 6),
     ])
-    return { categories, meals, trends, foods, fruits, vegetables }
+    return { categories, meals, nutrients, trends, foods, fruits, vegetables }
   }, [period])
 
   const dayLabel = (iso: string) =>
@@ -182,6 +183,34 @@ export default function Analytics() {
               </div>
             </ChartCard>
           </div>
+
+          <ChartCard
+            title="Nutrient groups"
+            subtitle={`Items tagged with each group, out of ${data.nutrients.total} recorded`}
+          >
+            <ul className="space-y-3 text-slate-900 dark:text-slate-100">
+              {data.nutrients.items.map((item) => {
+                const pct = data.nutrients.total ? Math.round((item.count / data.nutrients.total) * 100) : 0
+                return (
+                  <li key={item.label}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="font-medium">{item.label}</span>
+                      <span className="tabular-nums text-slate-500 dark:text-slate-400">
+                        {item.count} · {pct}%
+                      </span>
+                    </div>
+                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div
+                        className={`h-full rounded-full ${nutrientStyle(item.label).dot}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="mt-3 text-xs">Foods you didn't tag aren't counted in any group.</p>
+          </ChartCard>
 
           {period !== 'daily' && (
             <>

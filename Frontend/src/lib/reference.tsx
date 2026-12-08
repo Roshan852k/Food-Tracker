@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api } from './api'
-import type { Category, MealType } from './types'
+import type { Category, MealType, Nutrient } from './types'
 
 interface ReferenceValue {
   categories: Category[]
   mealTypes: MealType[]
+  nutrients: Nutrient[]
   loading: boolean
   error: string | null
   reload: () => void
@@ -16,6 +17,7 @@ const ReferenceContext = createContext<ReferenceValue | null>(null)
 export function ReferenceProvider({ children }: { children: ReactNode }) {
   const [categories, setCategories] = useState<Category[]>([])
   const [mealTypes, setMealTypes] = useState<MealType[]>([])
+  const [nutrients, setNutrients] = useState<Nutrient[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
@@ -23,11 +25,12 @@ export function ReferenceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    Promise.all([api.categories(), api.mealTypes()]).then(
-      ([cats, meals]) => {
+    Promise.all([api.categories(), api.mealTypes(), api.nutrients()]).then(
+      ([cats, meals, nuts]) => {
         if (cancelled) return
         setCategories(cats)
         setMealTypes(meals)
+        setNutrients(nuts)
         setError(null)
         setLoading(false)
       },
@@ -44,8 +47,8 @@ export function ReferenceProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(() => setTick((t) => t + 1), [])
   const value = useMemo(
-    () => ({ categories, mealTypes, loading, error, reload }),
-    [categories, mealTypes, loading, error, reload],
+    () => ({ categories, mealTypes, nutrients, loading, error, reload }),
+    [categories, mealTypes, nutrients, loading, error, reload],
   )
   return <ReferenceContext.Provider value={value}>{children}</ReferenceContext.Provider>
 }

@@ -2,7 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { formatTime } from '../lib/dates'
 import type { FoodEntry, TimelineGroup } from '../lib/types'
-import { CategoryBadge } from './ui'
+import { CategoryBadge, NutrientTags } from './ui'
 
 export function EntryRow({
   entry,
@@ -20,6 +20,7 @@ export function EntryRow({
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-medium">{entry.food_name}</span>
           <CategoryBadge name={entry.category.name} />
+          <NutrientTags nutrients={entry.nutrients} />
         </div>
         {(meta || entry.notes) && (
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">

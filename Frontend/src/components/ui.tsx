@@ -1,6 +1,7 @@
 import { AlertCircle, Loader2 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { badgeClass } from '../lib/colors'
+import { badgeClass, nutrientStyle } from '../lib/colors'
+import type { Nutrient } from '../lib/types'
 
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
@@ -102,5 +103,24 @@ export function Segmented<T extends string>({
         </button>
       ))}
     </div>
+  )
+}
+
+/** Small read-only tags showing which nutrient groups a food has. */
+export function NutrientTags({ nutrients }: { nutrients?: Nutrient[] }) {
+  if (!nutrients || nutrients.length === 0) return null
+  return (
+    <>
+      {nutrients.map((n) => (
+        <span
+          key={n.id}
+          title={n.description}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300"
+        >
+          <span className={`h-1.5 w-1.5 rounded-full ${nutrientStyle(n.name).dot}`} />
+          {n.name}
+        </span>
+      ))}
+    </>
   )
 }

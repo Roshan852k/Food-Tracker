@@ -34,7 +34,7 @@ def daily(db: Session, user: User, day: date, tz: ZoneInfo) -> DailyDashboard:
         meals=len(groups),
         fruits=by_category[CAT_FRUITS],
         vegetables=by_category[CAT_VEGETABLES],
-        drinks=sum(by_category[name] for name in CAT_DRINKS),
+        protein_rich=sum(1 for e in entries if any(n.name == "Proteins" for n in e.nutrients)),
         meal_types_logged=len({e.meal_type_id for e in entries}),
     )
 

@@ -1,6 +1,7 @@
 import { Save, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { NutrientPicker } from '../components/NutrientPicker'
 import { useToast } from '../components/Toast'
 import { ErrorState, PageHeader, Spinner } from '../components/ui'
 import { useDeleteEntry } from '../components/useDeleteEntry'
@@ -23,7 +24,7 @@ export default function EditEntry() {
 function EditForm({ entry }: { entry: FoodEntry }) {
   const navigate = useNavigate()
   const toast = useToast()
-  const { categories, mealTypes } = useReference()
+  const { categories, mealTypes, nutrients } = useReference()
   const when = new Date(entry.consumed_at)
 
   const [name, setName] = useState(entry.food_name)
@@ -31,6 +32,7 @@ function EditForm({ entry }: { entry: FoodEntry }) {
   const [mealTypeId, setMealTypeId] = useState(entry.meal_type.id)
   const [date, setDate] = useState(toISODate(when))
   const [time, setTime] = useState(toTimeInput(when))
+  const [nutrientIds, setNutrientIds] = useState<number[]>((entry.nutrients ?? []).map((n) => n.id))
   const [notes, setNotes] = useState(entry.notes ?? '')
   const [saving, setSaving] = useState(false)
 
@@ -51,6 +53,7 @@ function EditForm({ entry }: { entry: FoodEntry }) {
         meal_type_id: mealTypeId,
         consumed_at: toConsumedAt(date, time),
         notes: notes.trim() || null,
+        nutrient_ids: nutrientIds,
       })
       toast.success('Entry updated')
       goBack()
@@ -107,6 +110,10 @@ function EditForm({ entry }: { entry: FoodEntry }) {
             </label>
             <input id="time" className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} required />
           </div>
+        </div>
+        <div>
+          <span className="label">Nutrients (optional)</span>
+          <NutrientPicker nutrients={nutrients} selected={nutrientIds} onChange={setNutrientIds} />
         </div>
         <div>
           <label className="label" htmlFor="notes">

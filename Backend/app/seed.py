@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.constants import DEFAULT_CATEGORIES, MEAL_TYPES
-from app.models import FoodCategory, MealType
+from app.models import FoodCategory, Nutrient, MealType
 
 
 def seed_reference_data(db: Session) -> None:
@@ -18,4 +18,9 @@ def seed_reference_data(db: Session) -> None:
     for name in DEFAULT_CATEGORIES:
         if name not in existing_cats:
             db.add(FoodCategory(name=name, user_id=None, is_default=True))
+
+    existing_nutrients = set(db.scalars(select(Nutrient.name)))
+    for order, (name, description) in enumerate(NUTRIENTS, start=1):
+        if name not in existing_nutrients:
+            db.add(Nutrient(name=name, description=description, display_order=order))
     db.commit()

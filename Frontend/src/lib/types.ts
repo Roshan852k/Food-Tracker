@@ -10,11 +10,21 @@ export interface Category {
   is_default: boolean
 }
 
+
+export interface Nutrient {
+  id: number
+  name: string
+  description: string
+  display_order: number
+}
+
+
 export interface FoodEntry {
   id: number
   food_name: string
   category: Category
   meal_type: MealType
+  nutrients: Nutrient[]
   consumed_at: string
   notes: string | null
   created_at: string
@@ -27,6 +37,7 @@ export interface EntryInput {
   meal_type_id: number
   consumed_at: string
   notes: string | null
+  nutrient_ids: number[]
 }
 
 export interface Page<T> {
@@ -47,7 +58,7 @@ export interface DailyCounts {
   meals: number
   fruits: number
   vegetables: number
-  drinks: number
+  protein_rich: number
   meal_types_logged: number
 }
 
@@ -78,6 +89,7 @@ export interface FoodSummary {
   food_name: string
   category: Category
   last_meal_type: MealType
+  nutrients: Nutrient[]
   last_consumed_at: string
   times_consumed: number
 }

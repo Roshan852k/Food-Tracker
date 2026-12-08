@@ -2,7 +2,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.errors import DomainError
-from app.models import FoodCategory, FoodEntry, MealType, User
+from app.models import FoodCategory, FoodEntry, MealType, User, Nutrient
 
 
 def list_categories(db: Session, user: User) -> list[FoodCategory]:
@@ -16,6 +16,9 @@ def list_categories(db: Session, user: User) -> list[FoodCategory]:
 
 def list_meal_types(db: Session) -> list[MealType]:
     return list(db.scalars(select(MealType).order_by(MealType.display_order)))
+
+def list_nutrients(db):
+    return list(db.scalars(select(Nutrient).order_by(Nutrient.display_order)))
 
 
 def _name_taken(db: Session, user: User, name: str, exclude_id: int | None = None) -> bool:

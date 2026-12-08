@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.timeutils import as_utc
+from app.timeutils import as_ist
 
 
 class ORMModel(BaseModel):
@@ -20,6 +20,13 @@ class CategoryOut(ORMModel):
     id: int
     name: str
     is_default: bool
+
+
+class NutrientOut(ORMModel):
+    id: int
+    name: str
+    description: str
+    display_order: int
 
 
 class CategoryIn(BaseModel):
@@ -48,6 +55,12 @@ class EntryBase(BaseModel):
     meal_type_id: int
     consumed_at: datetime
     notes: str | None = Field(default=None, max_length=1000)
+    nutrient_ids: list[int] = Field(default_factory=list, max_length=10)
+    
+    @field_validator("nutrient_ids")
+    @classmethod
+    def _unique_ids(cls, v: list[int]) -> list[int]:
+        return list(dict.fromkeys(v))
 
     @field_validator("food_name")
     @classmethod
@@ -90,6 +103,7 @@ class EntryOut(ORMModel):
     food_name: str
     category: CategoryOut
     meal_type: MealTypeOut
+    nutrients: list[NutrientOut] = []
     consumed_at: datetime
     notes: str | None
     created_at: datetime
@@ -98,7 +112,7 @@ class EntryOut(ORMModel):
     @field_validator("consumed_at", "created_at", "updated_at")
     @classmethod
     def _utc(cls, v: datetime) -> datetime:
-        return as_utc(v)
+        return as_ist(v)
 
 
 class EntryPage(BaseModel):
@@ -120,7 +134,7 @@ class DailyCounts(BaseModel):
     meals: int
     fruits: int
     vegetables: int
-    drinks: int
+    protein_rich: int = 0
     meal_types_logged: int
 
 
@@ -152,6 +166,7 @@ class FoodSummary(BaseModel):
     food_name: str
     category: CategoryOut
     last_meal_type: MealTypeOut
+    nutrients: list[NutrientOut] = []
     last_consumed_at: datetime
     times_consumed: int
 

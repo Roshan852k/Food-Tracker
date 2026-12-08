@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Response, status
 
 from app.deps import DB, CurrentUser
-from app.schemas import CategoryIn, CategoryOut, MealTypeOut
+from app.schemas import CategoryIn, CategoryOut, MealTypeOut, NutrientOut
 from app.services import categories as svc
 
 router = APIRouter(tags=["reference data"])
@@ -31,3 +31,8 @@ def delete_category(category_id: int, db: DB, user: CurrentUser):
 @router.get("/meal-types", response_model=list[MealTypeOut])
 def list_meal_types(db: DB, user: CurrentUser):
     return svc.list_meal_types(db)
+
+
+@router.get("/nutrients", response_model=list[NutrientOut])
+def list_nutrients(db: DB, user: CurrentUser):
+    return svc.list_nutrients(db)

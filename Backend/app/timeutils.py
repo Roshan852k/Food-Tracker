@@ -6,6 +6,11 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from app.config import settings
 
 UTC = timezone.utc
+IST = ZoneInfo("Asia/Kolkata")
+
+def as_ist(dt: datetime) -> datetime:
+    """Every timestamp leaves the API as IST (+05:30). Storage stays an absolute instant."""
+    return as_utc(dt).astimezone(IST)
 
 
 def get_zone(name: str | None) -> ZoneInfo:

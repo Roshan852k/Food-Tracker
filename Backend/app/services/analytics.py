@@ -17,7 +17,7 @@ from app.schemas import (
     TrendBucket,
     TrendsOut,
 )
-from app.services.categories import list_meal_types
+from app.services.categories import list_meal_types, list_nutrients
 from app.services.entries import entries_between
 from app.timeutils import as_utc, day_bounds, local_date, today_local
 
@@ -57,6 +57,13 @@ def meal_distribution(
         for mt in list_meal_types(db)
         if counts.get(mt.name) or mt.name != "Other"  # always show the six main meals
     ]
+    return DistributionOut(period=period, start=start, end=end, total=len(entries), items=items)
+
+def nutrient_distribution(db, user, period, anchor, tz):
+    start, end = _window(period, anchor, tz)
+    entries = _load(db, user, start, end, tz)
+    counts = Counter(n.name for e in entries for n in e.nutrients)
+    items = [LabelCount(label=n.name, count=counts.get(n.name, 0)) for n in list_nutrients(db)]
     return DistributionOut(period=period, start=start, end=end, total=len(entries), items=items)
 
 

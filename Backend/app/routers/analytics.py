@@ -30,6 +30,13 @@ def meal_distribution(
     return svc.meal_distribution(db, user, period, anchor, tz)
 
 
+@router.get("/nutrient-distribution", response_model=DistributionOut)
+def nutrient_distribution(
+    db: DB, user: CurrentUser, tz: TZ, period: Period = "weekly", anchor: Anchor = None
+):
+    return svc.nutrient_distribution(db, user, period, anchor, tz)
+
+
 @router.get("/consumption-trends", response_model=TrendsOut)
 def consumption_trends(
     db: DB, user: CurrentUser, tz: TZ, period: Period = "weekly", anchor: Anchor = None

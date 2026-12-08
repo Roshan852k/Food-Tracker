@@ -64,3 +64,30 @@ def test_summary_streak_and_averages(client, add):
     assert data["avg_per_day"] == 1.0
     assert len(data["recent_days"]) == 7
     assert data["last_logged_date"] == today.isoformat()
+
+
+def test_protein_rich_counts_items_tagged_with_proteins(client, ref):
+    nutrients = {n["name"]: n["id"] for n in client.get("/api/v1/nutrients").json()}
+    when = "2026-12-05T08:30:00+00:00"
+
+    def post(name, tags):
+        resp = client.post(
+            "/api/v1/food-entries",
+            json={
+                "food_name": name,
+                "category_id": ref.cat["Meals"],
+                "meal_type_id": ref.meal["Lunch"],
+                "consumed_at": when,
+                "nutrient_ids": [nutrients[t] for t in tags],
+            },
+        )
+        assert resp.status_code == 201
+
+    post("Dal", ["Proteins", "Carbohydrates"])
+    post("Egg", ["Proteins"])
+    post("Rice", ["Carbohydrates"])
+    post("Salad", [])
+
+    counts = daily(client, "2026-12-05")["counts"]
+    assert counts["total"] == 4
+    assert counts["protein_rich"] == 2

@@ -5,9 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import FoodEntry, User
-from app.schemas import CategoryOut, FoodSummary, MealTypeOut
+from app.schemas import CategoryOut, FoodSummary, MealTypeOut, NutrientOut
 from app.services.entries import conditions
-from app.timeutils import as_utc
+from app.timeutils import as_ist
 
 
 def _group_foods(entries: list[FoodEntry]) -> list[FoodSummary]:
@@ -25,7 +25,8 @@ def _group_foods(entries: list[FoodEntry]) -> list[FoodSummary]:
                 food_name=entry.food_name,
                 category=CategoryOut.model_validate(entry.category),
                 last_meal_type=MealTypeOut.model_validate(entry.meal_type),
-                last_consumed_at=as_utc(entry.consumed_at),
+                nutrients=[NutrientOut.model_validate(n) for n in entry.nutrients],
+                last_consumed_at=as_ist(entry.consumed_at),
                 times_consumed=1,
             )
         else:
@@ -42,10 +43,11 @@ def _newest_first(
     meal_type_id: int | None = None,
     q: str | None = None,
     limit: int | None = None,
+    nutrient_id: int | None = None,
 ) -> list[FoodEntry]:
     stmt = (
         select(FoodEntry)
-        .where(*conditions(user, lo, hi, category_id, meal_type_id, q))
+        .where(*conditions(user, lo, hi, category_id, meal_type_id, q, nutrient_id))
         .order_by(FoodEntry.consumed_at.desc(), FoodEntry.id.desc())
     )
     if limit:
@@ -61,12 +63,13 @@ def foods(
     hi: datetime | None,
     category_id: int | None,
     meal_type_id: int | None,
+    nutrient_id: int | None,
     q: str | None,
     sort: str,
     page: int,
     page_size: int,
 ) -> tuple[list[FoodSummary], int, int]:
-    items = _group_foods(_newest_first(db, user, lo, hi, category_id, meal_type_id, q))
+    items = _group_foods(_newest_first(db, user, lo, hi, category_id, meal_type_id, q, nutrient_id))
     if sort == "times_consumed":
         items.sort(key=lambda f: (-f.times_consumed, f.food_name.casefold()))
     elif sort == "food_name":

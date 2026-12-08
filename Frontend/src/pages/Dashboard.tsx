@@ -1,4 +1,4 @@
-import { Apple, Carrot, Coffee, Flame, Plus, Salad, UtensilsCrossed } from 'lucide-react'
+import { Apple, Carrot, Dumbbell , Flame, Plus, Salad, UtensilsCrossed } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Timeline } from '../components/Timeline'
@@ -72,10 +72,10 @@ export default function Dashboard() {
               tone="bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
             />
             <Stat
-              icon={<Coffee className="h-5 w-5" />}
-              label="Drinks & juices"
-              value={daily.data.counts.drinks}
-              tone="bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"
+              icon={<Dumbbell  className="h-5 w-5" />}
+              label="Protein-rich"
+              value={daily.data.counts.protein_rich ?? 0}
+              tone="bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
             />
           </div>
 
