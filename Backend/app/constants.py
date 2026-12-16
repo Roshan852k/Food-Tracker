@@ -11,15 +11,16 @@ MEAL_TYPES = [
 ]
 
 DEFAULT_CATEGORIES = [
-    "Grains and Cereals",
-    "Pulses and Legumes",
-    "Vegetables",
-    "Dairy Products",
-    "Dry Fruits and Nuts",
+    "Meals",
     "Fruits",
+    "Vegetables",
     "Juices",
+    "Beverages",
+    "Dairy Products",
     "Snacks",
     "Sweets and Desserts",
+    "Dry Fruits and Nuts",
+    "Drinks and Beverages",
     "Other",
 ]
 

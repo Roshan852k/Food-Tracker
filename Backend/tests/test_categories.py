@@ -10,6 +10,7 @@ def test_default_categories_and_meal_types_are_seeded(client):
         "Snacks",
         "Sweets and Desserts",
         "Dry Fruits and Nuts",
+        "Drinks and Beverages",
         "Other",
     ]
     assert all(c["is_default"] for c in cats)

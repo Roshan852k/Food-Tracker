@@ -26,6 +26,7 @@ const BADGES: Record<string, string> = {
   'Dairy Products': 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200',
   Snacks: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-200',
   'Sweets and Desserts': 'bg-pink-100 text-pink-800 dark:bg-pink-900/40 dark:text-pink-200',
+  'Drinks and Beverages': 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-200',
   'Dry Fruits and Nuts': 'bg-stone-200 text-stone-800 dark:bg-stone-700/60 dark:text-stone-200',
 }
 const FALLBACK = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -37,8 +38,8 @@ const NUTRIENT_STYLES: Record<string, { on: string; off: string; dot: string }> 
   Carbohydrates: { on: 'border-orange-500 bg-orange-100 text-orange-900 dark:bg-orange-900/50 dark:text-orange-100', off: 'hover:border-orange-400', dot: 'bg-orange-500' },
   Proteins: { on: 'border-red-500 bg-red-100 text-red-900 dark:bg-red-900/50 dark:text-red-100', off: 'hover:border-red-400', dot: 'bg-red-500' },
   Fats: { on: 'border-yellow-500 bg-yellow-100 text-yellow-900 dark:bg-yellow-900/50 dark:text-yellow-100', off: 'hover:border-yellow-400', dot: 'bg-yellow-500' },
-  'Dietary Fiber': { on: 'border-lime-600 bg-lime-100 text-lime-900 dark:bg-lime-900/50 dark:text-lime-100', off: 'hover:border-lime-500', dot: 'bg-lime-600' },
   Probiotics: { on: 'border-teal-500 bg-teal-100 text-teal-900 dark:bg-teal-900/50 dark:text-teal-100', off: 'hover:border-teal-400', dot: 'bg-teal-500' },
+  'Dietary Fiber': { on: 'border-lime-600 bg-lime-100 text-lime-900 dark:bg-lime-900/50 dark:text-lime-100', off: 'hover:border-lime-500', dot: 'bg-lime-600' },
 }
 const NUTRIENT_FALLBACK = { on: 'border-slate-500 bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100', off: 'hover:border-slate-400', dot: 'bg-slate-500' }
 export const nutrientStyle = (name: string) => NUTRIENT_STYLES[name] ?? NUTRIENT_FALLBACK
