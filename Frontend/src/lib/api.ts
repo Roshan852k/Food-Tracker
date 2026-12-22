@@ -79,6 +79,27 @@ async function request<T>(
   return body as T
 }
 
+async function requestText(path: string, params: Params): Promise<string> {
+  const url = new URL(BASE + path, window.location.origin)
+  url.searchParams.set('tz', TZ)
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value))
+  }
+  let response: Response
+  try {
+    response = await fetch(url)
+  } catch {
+    throw new ApiError(0, 'Cannot reach the server. Check your connection and that the API is running.')
+  }
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null)
+    throw new ApiError(response.status, errorMessage(body, `Request failed (${response.status})`))
+  }
+  return response.text()
+}
+
+export type ExportFormat = 'csv' | 'markdown'
+
 export interface EntryQuery {
   start?: string
   end?: string
@@ -127,6 +148,9 @@ export const api = {
   history: (query: HistoryQuery = {}) => request<Page<FoodSummary>>('GET', '/history', { params: { ...query } }),
   recentFoods: (limit = 12, q?: string) =>
     request<FoodSummary[]>('GET', '/history/recent-foods', { params: { limit, q } }),
+
+  exportText: (format: ExportFormat, start?: string, end?: string) =>
+    requestText('/export', { format, start, end }),
 
   categoryDistribution: (period: Period) =>
     request<Distribution>('GET', '/analytics/category-distribution', { params: { period } }),

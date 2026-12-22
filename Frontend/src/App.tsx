@@ -7,6 +7,7 @@ import Analytics from './pages/Analytics'
 import Calendar from './pages/Calendar'
 import Dashboard from './pages/Dashboard'
 import EditEntry from './pages/EditEntry'
+import Export from './pages/Export'
 import History from './pages/History'
 import Settings from './pages/Settings'
 
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="calendar" element={<Calendar />} />
         <Route path="history" element={<History />} />
         <Route path="analytics" element={<Analytics />} />
+        <Route path="export" element={<Export />} />
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

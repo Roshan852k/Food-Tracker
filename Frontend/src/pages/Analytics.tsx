@@ -1,4 +1,4 @@
-import { BarChart3 } from 'lucide-react'
+import { BarChart3, Download } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
   Bar,
@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { Link } from 'react-router-dom'
 import { EmptyState, ErrorState, PageHeader, Segmented, Spinner } from '../components/ui'
 import { api } from '../lib/api'
 import { CHART_COLORS, nutrientStyle } from '../lib/colors'
@@ -110,6 +111,10 @@ export default function Analytics() {
           />
         }
       />
+
+      <Link to="/export" className="btn-secondary w-full sm:w-auto">
+        <Download className="h-4 w-4" /> Export data for AI analysis
+      </Link>
 
       {loading && !data ? (
         <Spinner />

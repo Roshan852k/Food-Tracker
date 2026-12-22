@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.errors import DomainError
-from app.routers import analytics, auth, dashboard, food_entries, history, reference
+from app.routers import analytics, auth, dashboard, food_entries, history, reference, export
 
 logging.basicConfig(
     level=settings.log_level.upper(),
@@ -45,6 +45,6 @@ def health() -> dict[str, str]:
 
 
 api = APIRouter(prefix="/api/v1")
-for module in (auth, reference, food_entries, dashboard, history, analytics):
+for module in (auth, reference, food_entries, dashboard, history, analytics, export):
     api.include_router(module.router)
 app.include_router(api)

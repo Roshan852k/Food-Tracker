@@ -1,4 +1,4 @@
-import { BarChart3, CalendarDays, History, Home, Moon, Plus, Settings, Sun, UtensilsCrossed } from 'lucide-react'
+import { BarChart3, CalendarDays, Download, History, Home, Moon, Plus, Settings, Sun, UtensilsCrossed } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useTheme } from '../lib/theme'
 
@@ -8,6 +8,7 @@ const NAV = [
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/history', label: 'Food History', icon: History },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/export', label: 'Export', icon: Download },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
 
