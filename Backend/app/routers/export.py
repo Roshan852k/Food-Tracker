@@ -12,8 +12,8 @@ from app.timeutils import range_bounds
 router = APIRouter(prefix="/export", tags=["export"])
 
 FileFormat = Annotated[
-    Literal["csv", "markdown"],
-    Query(alias="format", description="csv = one row per food item; markdown = AI-ready report"),
+    Literal["csv", "markdown", "pdf"],
+    Query(alias="format", description="csv = one row per food item; markdown = AI-ready text; pdf = printable report"),
 ]
 
 
@@ -37,12 +37,14 @@ def export_data(
 
     if file_format == "csv":
         body, media, ext = svc.build_csv(entries, tz), "text/csv", "csv"
+    elif file_format == "pdf":
+        body, media, ext = svc.build_pdf(entries, start, end, tz), "application/pdf", "pdf"
     else:
         body, media, ext = svc.build_report(entries, start, end, tz), "text/markdown", "md"
 
     filename = f"food-diary_{start or 'all'}_to_{end or 'latest'}.{ext}"
     return Response(
         content=body,
-        media_type=f"{media}; charset=utf-8",
+        media_type=media if ext == "pdf" else f"{media}; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )

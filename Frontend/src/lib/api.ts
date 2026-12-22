@@ -79,7 +79,7 @@ async function request<T>(
   return body as T
 }
 
-async function requestText(path: string, params: Params): Promise<string> {
+async function requestFile(path: string, params: Params): Promise<Response> {
   const url = new URL(BASE + path, window.location.origin)
   url.searchParams.set('tz', TZ)
   for (const [key, value] of Object.entries(params)) {
@@ -95,10 +95,10 @@ async function requestText(path: string, params: Params): Promise<string> {
     const body: unknown = await response.json().catch(() => null)
     throw new ApiError(response.status, errorMessage(body, `Request failed (${response.status})`))
   }
-  return response.text()
+  return response
 }
 
-export type ExportFormat = 'csv' | 'markdown'
+export type ExportFormat = 'csv' | 'markdown' | 'pdf'
 
 export interface EntryQuery {
   start?: string
@@ -149,8 +149,10 @@ export const api = {
   recentFoods: (limit = 12, q?: string) =>
     request<FoodSummary[]>('GET', '/history/recent-foods', { params: { limit, q } }),
 
-  exportText: (format: ExportFormat, start?: string, end?: string) =>
-    requestText('/export', { format, start, end }),
+  exportText: async (format: ExportFormat, start?: string, end?: string) =>
+    (await requestFile('/export', { format, start, end })).text(),
+  exportBlob: async (format: ExportFormat, start?: string, end?: string) =>
+    (await requestFile('/export', { format, start, end })).blob(),
 
   categoryDistribution: (period: Period) =>
     request<Distribution>('GET', '/analytics/category-distribution', { params: { period } }),

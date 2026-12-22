@@ -108,6 +108,17 @@ def test_markdown_report_has_context_summary_and_daily_log(client, ref):
     assert "- Lunch 13:00 - Dal Rice [Meals; Carbohydrates; Proteins] (with ghee)" in text
 
 
+def test_pdf_report_downloads_as_a_pdf_file(client, ref):
+    seed(client, ref)
+    resp = get(client, format="pdf", start="2026-12-01", end="2026-12-05")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "application/pdf"
+    assert resp.headers["content-disposition"].endswith('.pdf"')
+    assert resp.content.startswith(b"%PDF-")
+    empty = get(client, format="pdf", start="2026-01-01", end="2026-01-31")
+    assert empty.status_code == 200 and empty.content.startswith(b"%PDF-")
+
+
 def test_invalid_requests_are_rejected(client, ref):
     assert get(client, format="pdf").status_code == 422
     assert get(client, start="2026-12-05", end="2026-12-01").status_code == 400

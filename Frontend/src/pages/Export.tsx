@@ -42,9 +42,7 @@ function rangeFor(preset: Preset, today: string): { start: string; end: string }
   }
 }
 
-function saveFile(text: string, filename: string, mime: string) {
-  // BOM so Excel opens UTF-8 CSV correctly.
-  const blob = new Blob([mime.startsWith('text/csv') ? '\ufeff' + text : text], { type: `${mime};charset=utf-8` })
+function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -100,9 +98,13 @@ export default function Export() {
     async (format: ExportFormat) => {
       setBusy(format)
       try {
-        const text = await api.exportText(format, start, end)
-        if (format === 'csv') saveFile(text, `${stamp}.csv`, 'text/csv')
-        else saveFile(text, `${stamp}.md`, 'text/markdown')
+        if (format === 'csv') {
+          // BOM so Excel opens UTF-8 CSV correctly.
+          const text = await api.exportText('csv', start, end)
+          saveBlob(new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' }), `${stamp}.csv`)
+        } else {
+          saveBlob(await api.exportBlob(format, start, end), `${stamp}.${format === 'pdf' ? 'pdf' : 'md'}`)
+        }
         toast.success(format === 'csv' ? 'CSV downloaded' : 'Report downloaded')
       } catch (e) {
         toast.error(errorText(e))
@@ -201,19 +203,19 @@ export default function Export() {
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="card flex flex-col gap-3">
           <div className="flex items-center gap-2 font-semibold">
-            <FileText className="h-5 w-5 text-emerald-600" /> AI report (Markdown)
+            <FileText className="h-5 w-5 text-emerald-600" /> AI report and PDF
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Summary tables plus a day-by-day log, with notes that tell the AI there are no quantities or calories.
-            Best for ChatGPT, Claude or Gemini.
+            A printable PDF with summary tables and a day-by-day log. Use Copy report to paste the same report as
+            text into ChatGPT, Claude or Gemini.
           </p>
           <div className="mt-auto flex flex-wrap gap-2">
-            <button className="btn-primary" disabled={disabled} onClick={copyReport}>
+            <button className="btn-primary" disabled={disabled} onClick={() => download('pdf')}>
+              <Download className="h-4 w-4" /> Download PDF
+            </button>
+            <button className="btn-secondary" disabled={disabled} onClick={copyReport}>
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               Copy report
-            </button>
-            <button className="btn-secondary" disabled={disabled} onClick={() => download('markdown')}>
-              <Download className="h-4 w-4" /> Download .md
             </button>
           </div>
         </div>
