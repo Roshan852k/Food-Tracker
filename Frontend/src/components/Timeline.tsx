@@ -1,6 +1,6 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { formatTime } from '../lib/dates'
+import { formatTime, toISODate, toTimeInput } from '../lib/dates'
 import type { FoodEntry, TimelineGroup } from '../lib/types'
 import { CategoryBadge, NutrientTags } from './ui'
 
@@ -42,6 +42,17 @@ export function EntryRow({
   )
 }
 
+/** Add Food page pre-filled with this group's meal, date and time (all in IST). */
+function addMoreLink(group: TimelineGroup): string {
+  const at = new Date(group.first_time)
+  const q = new URLSearchParams({
+    meal: String(group.meal_type.id),
+    date: toISODate(at),
+    time: toTimeInput(at),
+  })
+  return `/add?${q.toString()}`
+}
+
 /** Entries grouped by meal type, each group headed by its meal name and first time. */
 export function Timeline({
   groups,
@@ -56,7 +67,16 @@ export function Timeline({
         <section key={group.meal_type.id} className="card !p-0">
           <header className="flex items-baseline justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
             <h3 className="font-semibold">{group.meal_type.name}</h3>
-            <span className="text-sm text-slate-500 dark:text-slate-400">{formatTime(group.first_time)}</span>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-slate-500 dark:text-slate-400">{formatTime(group.first_time)}</span>
+              <Link
+                to={addMoreLink(group)}
+                className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-900 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
+                aria-label={`Add more items to ${group.meal_type.name}`}
+              >
+                <Plus className="h-3.5 w-3.5" /> Add
+              </Link>
+            </div>
           </header>
           <ul className="divide-y divide-slate-100 px-4 dark:divide-slate-800">
             {group.entries.map((entry) => (

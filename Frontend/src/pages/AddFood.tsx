@@ -29,7 +29,10 @@ export default function AddFood() {
     params.get('meal') ? Number(params.get('meal')) : null,
   )
   const [date, setDate] = useState(() => params.get('date') || todayISO())
-  const [time, setTime] = useState(() => toTimeInput(new Date()))
+  const [time, setTime] = useState(() => {
+    const t = params.get('time')
+    return t && /^\d{2}:\d{2}$/.test(t) ? t : toTimeInput(new Date())
+  })
   const [name, setName] = useState(() => params.get('food') ?? '')
   const [categoryId, setCategoryId] = useState<number | null>(() =>
     params.get('category') ? Number(params.get('category')) : null,
@@ -73,7 +76,7 @@ export default function AddFood() {
     const exact = recent.find((f) => f.food_name.toLowerCase() === value.trim().toLowerCase())
     if (exact) {
       setCategoryId(exact.category.id)
-      setNutrientIds(exact.nutrients.map((n) => n.id))
+      setNutrientIds((exact.nutrients ?? []).map((n) => n.id))
     }
   }
 
@@ -95,13 +98,13 @@ export default function AddFood() {
   const pickSuggestion = (food: FoodSummary) => {
     setName(food.food_name)
     setCategoryId(food.category.id)
-    setNutrientIds(food.nutrients.map((n) => n.id))
+    setNutrientIds((food.nutrients ?? []).map((n) => n.id))
     setFocused(false)
   }
 
   const quickAdd = (food: FoodSummary) => {
     if (staged.some((s) => s.food_name.toLowerCase() === food.food_name.toLowerCase())) return
-    stage(food.food_name, food.category.id, '', food.nutrients.map((n) => n.id))
+    stage(food.food_name, food.category.id, '', (food.nutrients ?? []).map((n) => n.id))
   }
 
   const submit = async (e: FormEvent) => {
@@ -153,7 +156,14 @@ export default function AddFood() {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <PageHeader title="Add food" subtitle="Pick a meal, add what you had, save." />
+      <PageHeader
+        title="Add food"
+        subtitle={
+          params.get('time')
+            ? 'Adding to an existing meal. The meal, date and time are already filled in.'
+            : 'Pick a meal, add what you had, save.'
+        }
+      />
 
       <section className="card space-y-4">
         <div>
