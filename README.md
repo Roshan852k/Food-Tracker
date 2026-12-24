@@ -13,7 +13,7 @@ It deliberately has **no calories, quantities or nutrition** — just a log of w
 | Screen | What it does |
 | --- | --- |
 | Dashboard | Today's counts (items, meals, fruits, vegetables, drinks & juices) and a timeline grouped by meal |
-| Add Food | Pick a meal, optionally tag nutrient groups (Carbohydrates, Proteins, Fats, Dietary Fiber, Probiotics), type foods (autocomplete from your history, tap recent foods), add several at once, save. Date and time default to now; change them to log the past |
+| Add Food | Pick a meal, optionally tag nutrient groups (Carbohydrates, Proteins, Fats, Dietary Fiber, Probiotics, Antioxidants), type foods (autocomplete from your history, tap recent foods), add several at once, save. Date and time default to now; change them to log the past |
 | Calendar | Month view with dots on logged days; tap a day to see, add, edit or delete its entries. Future days are not treated as logs |
 | Food History | Search by name; filter by category, meal and date range; filter by nutrient; see last eaten date and frequency; "Add again" |
 | Export | Pick a date range (presets or custom dates) and download a CSV or an AI-ready Markdown report, or copy the report to paste into an AI chat |

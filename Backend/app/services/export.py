@@ -116,7 +116,7 @@ def build_report(
         "- There are NO quantities, portions, weights or calories. Do not assume amounts. "
         "Only how often and when foods were eaten can be analysed.",
         '- "Category" is the kind of food. "Nutrient tags" (Carbohydrates, Proteins, Fats, Dietary Fiber, '
-        "Probiotics) are optional labels the person added by hand, so an untagged food does not mean it "
+        "Probiotics, Antioxidants) are optional labels the person added by hand, so an untagged food does not mean it "
         "lacks that nutrient.",
         "- A day with no entries may mean nothing was logged rather than nothing eaten.",
         "",

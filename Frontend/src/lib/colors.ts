@@ -38,6 +38,7 @@ const NUTRIENT_STYLES: Record<string, { on: string; off: string; dot: string }> 
   Carbohydrates: { on: 'border-orange-500 bg-orange-100 text-orange-900 dark:bg-orange-900/50 dark:text-orange-100', off: 'hover:border-orange-400', dot: 'bg-orange-500' },
   Proteins: { on: 'border-red-500 bg-red-100 text-red-900 dark:bg-red-900/50 dark:text-red-100', off: 'hover:border-red-400', dot: 'bg-red-500' },
   Fats: { on: 'border-yellow-500 bg-yellow-100 text-yellow-900 dark:bg-yellow-900/50 dark:text-yellow-100', off: 'hover:border-yellow-400', dot: 'bg-yellow-500' },
+  Antioxidants: { on: 'border-violet-500 bg-violet-100 text-violet-900 dark:bg-violet-900/50 dark:text-violet-100', off: 'hover:border-violet-400', dot: 'bg-violet-500' },
   Probiotics: { on: 'border-teal-500 bg-teal-100 text-teal-900 dark:bg-teal-900/50 dark:text-teal-100', off: 'hover:border-teal-400', dot: 'bg-teal-500' },
   'Dietary Fiber': { on: 'border-lime-600 bg-lime-100 text-lime-900 dark:bg-lime-900/50 dark:text-lime-100', off: 'hover:border-lime-500', dot: 'bg-lime-600' },
 }

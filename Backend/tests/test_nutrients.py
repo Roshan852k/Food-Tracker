@@ -19,14 +19,14 @@ def post(client, ref, name, nutrients=(), category="Meals", when="2026-12-05T08:
 
 def test_nutrients_are_seeded_in_order(client):
     items = client.get("/api/v1/nutrients").json()
-    assert [n["name"] for n in items] == ["Carbohydrates", "Proteins", "Fats", "Dietary Fiber", "Probiotics"]
+    assert [n["name"] for n in items] == ["Carbohydrates", "Proteins", "Fats", "Dietary Fiber", "Probiotics", "Antioxidants"]
     assert items[1]["description"] == "Muscle growth and repair"
-    assert [n["display_order"] for n in items] == [1, 2, 3, 4, 5]
+    assert [n["display_order"] for n in items] == [1, 2, 3, 4, 5, 6]
 
 
 def test_nutrient_names_are_not_categories(client):
     names = {c["name"] for c in client.get("/api/v1/categories").json()}
-    assert not names & {"Carbohydrates", "Proteins", "Fats", "Dietary Fiber", "Probiotics"}
+    assert not names & {"Carbohydrates", "Proteins", "Fats", "Dietary Fiber", "Probiotics", "Antioxidants"}
 
 
 def test_entry_can_have_several_nutrients(client, ref):
@@ -154,5 +154,13 @@ def test_nutrient_distribution(client, ref):
         "Fats": 0,
         "Dietary Fiber": 1,
         "Probiotics": 0,
+        "Antioxidants": 0,
     }
-    assert [i["label"] for i in data["items"]] == ["Carbohydrates", "Proteins", "Fats", "Dietary Fiber"]
+    assert [i["label"] for i in data["items"]] == [
+        "Carbohydrates",
+        "Proteins",
+        "Fats",
+        "Dietary Fiber",
+        "Probiotics",
+        "Antioxidants",
+    ]

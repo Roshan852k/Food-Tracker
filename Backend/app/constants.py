@@ -30,6 +30,7 @@ NUTRIENTS = [
     ("Fats", "Energy storage, hormones and nutrient absorption"),
     ("Dietary Fiber", "Digestion and gut health"),
     ("Probiotics", "Live beneficial bacteria for gut health"),
+    ("Antioxidants", "Protect cells from damage and support immunity"),
 ]
 
 # Category names used for the dashboard counters.
